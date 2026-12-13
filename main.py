@@ -18,8 +18,12 @@ def main():
     # The line itself is 97 chars, inside the brief's 199-char cap too.
     assert "\n" not in ENTRY and 1 <= len(ENTRY) <= 199, "entry must be one line of 1-199 chars"
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(ENTRY + "\n")
+    # Read back and confirm the exact bytes landed: a truncated or
+    # mangled write must fail loudly instead of shipping a bad entry.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="\n") as f:
+        assert f.read() == ENTRY + "\n", "entry.txt contents do not match ENTRY"
 
 
 if __name__ == "__main__":
